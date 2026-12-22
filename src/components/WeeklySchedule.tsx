@@ -513,7 +513,7 @@ export const WeeklySchedule: React.FC = () => {
                   {/* Bottom CTA */}
                   <div className="pt-2 text-center space-y-2">
                     <p className="text-xs text-muted-foreground">
-                      No exercises in this workout yet. Tap below to choose Bodyweight or Gym Equipment movements!
+                      No exercises in this workout yet. Tap below to add your first exercise!
                     </p>
                     <Button
                       onClick={() => handleOpenAddModal(day.day)}
@@ -530,7 +530,7 @@ export const WeeklySchedule: React.FC = () => {
         ))}
       </Tabs>
 
-      {/* ── Add Exercise Modal (Bodyweight & Equipment, Manual & Template) ── */}
+      {/* ── Add Exercise Modal (Manual & Template) ── */}
       <AddExerciseModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}

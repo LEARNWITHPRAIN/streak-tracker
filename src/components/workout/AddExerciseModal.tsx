@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  X, Dumbbell, PersonStanding, Plus, ArrowLeft, Search, Sparkles, 
+  X, Dumbbell, Plus, ArrowLeft, Search, Sparkles, 
   Award, Check, ChevronDown, ChevronUp, Scale, Trash2, Info, BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,9 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { 
   EXERCISE_TEMPLATES, 
-  ExerciseTemplate, 
-  ExerciseCategory, 
-  MuscleGroup 
+  ExerciseTemplate
 } from '@/data/exerciseTemplates';
 import { Exercise, ExerciseSet, formatExerciseSetsReps } from '@/hooks/useUserWorkouts';
 import { toast } from 'sonner';
@@ -23,7 +21,7 @@ interface AddExerciseModalProps {
   daysList?: { day: string; shortDay: string; title: string }[];
 }
 
-type ModalStep = 'choose-category' | 'choose-method' | 'manual-form' | 'template-browser';
+type ModalStep = 'choose-method' | 'manual-form' | 'template-browser';
 
 export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
   isOpen,
@@ -40,9 +38,8 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
     { day: 'sunday', shortDay: 'Sun', title: 'Sunday' },
   ],
 }) => {
-  const [step, setStep] = useState<ModalStep>('choose-category');
+  const [step, setStep] = useState<ModalStep>('choose-method');
   const [selectedDay, setSelectedDay] = useState<string>(targetDay);
-  const [selectedCategory, setSelectedCategory] = useState<ExerciseCategory>('equipment');
   const [muscleFilter, setMuscleFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [expandedHowToId, setExpandedHowToId] = useState<string | null>(null);
@@ -50,45 +47,31 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
   // Manual Form State
   const [manualName, setManualName] = useState('');
   const [manualSets, setManualSets] = useState<ExerciseSet[]>([
-    { setNumber: 1, weight: 20, reps: '10' },
-    { setNumber: 2, weight: 20, reps: '10' },
-    { setNumber: 3, weight: 20, reps: '10' },
+    { setNumber: 1, weight: null, reps: '10' },
+    { setNumber: 2, weight: null, reps: '10' },
+    { setNumber: 3, weight: null, reps: '10' },
   ]);
 
   // Sync target day when modal opens
   React.useEffect(() => {
     if (isOpen) {
       setSelectedDay(targetDay);
-      setStep('choose-category');
+      setStep('choose-method');
       setSearchQuery('');
       setMuscleFilter('All');
       setExpandedHowToId(null);
+      setManualName('');
+      setManualSets([
+        { setNumber: 1, weight: null, reps: '10' },
+        { setNumber: 2, weight: null, reps: '10' },
+        { setNumber: 3, weight: null, reps: '10' },
+      ]);
     }
   }, [isOpen, targetDay]);
-
-  // When category changes, setup default manual sets
-  const handleSelectCategory = (cat: ExerciseCategory) => {
-    setSelectedCategory(cat);
-    if (cat === 'bodyweight') {
-      setManualSets([
-        { setNumber: 1, weight: null, reps: '12' },
-        { setNumber: 2, weight: null, reps: '12' },
-        { setNumber: 3, weight: null, reps: '12' },
-      ]);
-    } else {
-      setManualSets([
-        { setNumber: 1, weight: 30, reps: '10' },
-        { setNumber: 2, weight: 30, reps: '10' },
-        { setNumber: 3, weight: 30, reps: '10' },
-      ]);
-    }
-    setStep('choose-method');
-  };
 
   // Filtered Templates
   const filteredTemplates = useMemo(() => {
     return EXERCISE_TEMPLATES.filter((tpl) => {
-      if (tpl.category !== selectedCategory) return false;
       if (muscleFilter !== 'All' && tpl.muscleGroup !== muscleFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -100,7 +83,7 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
       }
       return true;
     }).sort((a, b) => a.rank - b.rank);
-  }, [selectedCategory, muscleFilter, searchQuery]);
+  }, [muscleFilter, searchQuery]);
 
   // Handle Add Set in Manual Form
   const handleAddSet = () => {
@@ -109,7 +92,7 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
       ...manualSets,
       {
         setNumber: manualSets.length + 1,
-        weight: last ? last.weight : (selectedCategory === 'bodyweight' ? null : 20),
+        weight: last ? last.weight : null,
         reps: last ? last.reps : '10',
       },
     ]);
@@ -198,16 +181,10 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
         {/* Header Bar */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-muted/20">
           <div className="flex items-center gap-2.5">
-            {step !== 'choose-category' && (
+            {step !== 'choose-method' && (
               <button
                 type="button"
-                onClick={() => {
-                  if (step === 'manual-form' || step === 'template-browser') {
-                    setStep('choose-method');
-                  } else {
-                    setStep('choose-category');
-                  }
-                }}
+                onClick={() => setStep('choose-method')}
                 className="w-8 h-8 rounded-xl bg-background border border-border/60 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors mr-1"
                 title="Go back"
               >
@@ -218,11 +195,6 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
             <div>
               <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight flex items-center gap-2">
                 <span>Add Exercise</span>
-                {selectedCategory && step !== 'choose-category' && (
-                  <Badge variant="outline" className="text-[10px] font-semibold uppercase tracking-wider bg-primary/10 text-primary border-primary/20">
-                    {selectedCategory === 'bodyweight' ? 'Bodyweight' : 'Gym Equipment'}
-                  </Badge>
-                )}
               </h3>
               <p className="text-[11px] text-muted-foreground">
                 Target Day:{' '}
@@ -252,61 +224,7 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
-          {/* ── STEP 1: CHOOSE CATEGORY ────────────────────────────────────────── */}
-          {step === 'choose-category' && (
-            <div className="space-y-4 py-2">
-              <div className="text-center max-w-md mx-auto space-y-1 mb-6">
-                <h4 className="text-xl font-bold text-foreground">Select Exercise Category</h4>
-                <p className="text-xs text-muted-foreground">
-                  Choose whether you are adding bodyweight calisthenics or gym equipment movements.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Bodyweight Card */}
-                <button
-                  type="button"
-                  onClick={() => handleSelectCategory('bodyweight')}
-                  className="group relative flex flex-col items-center text-center p-6 rounded-2xl border-2 border-border/70 hover:border-primary bg-card/60 hover:bg-primary/5 transition-all duration-200 hover:shadow-xl hover:shadow-primary/10 active:scale-[0.98]"
-                >
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <PersonStanding className="w-9 h-9" />
-                  </div>
-                  <h5 className="font-extrabold text-base text-foreground mb-1 group-hover:text-primary transition-colors">
-                    Bodyweight
-                  </h5>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Calisthenics, push-ups, pull-ups, dips, squats & core exercises without machines.
-                  </p>
-                  <div className="mt-4 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] font-bold">
-                    Zero Equipment Needed
-                  </div>
-                </button>
-
-                {/* Gym Equipment Card */}
-                <button
-                  type="button"
-                  onClick={() => handleSelectCategory('equipment')}
-                  className="group relative flex flex-col items-center text-center p-6 rounded-2xl border-2 border-border/70 hover:border-primary bg-card/60 hover:bg-primary/5 transition-all duration-200 hover:shadow-xl hover:shadow-primary/10 active:scale-[0.98]"
-                >
-                  <div className="w-16 h-16 rounded-2xl bg-primary/15 text-primary flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                    <Dumbbell className="w-9 h-9" />
-                  </div>
-                  <h5 className="font-extrabold text-base text-foreground mb-1 group-hover:text-primary transition-colors">
-                    Gym Equipment
-                  </h5>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Barbells, dumbbells, cable stations, plate machines & bench strength movements.
-                  </p>
-                  <div className="mt-4 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
-                    Weights & Heavy Overload
-                  </div>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── STEP 2: CHOOSE METHOD ──────────────────────────────────────────── */}
+          {/* ── STEP 1: CHOOSE METHOD ──────────────────────────────────────────── */}
           {step === 'choose-method' && (
             <div className="space-y-4 py-2">
               <div className="text-center max-w-md mx-auto space-y-1 mb-6">
@@ -373,11 +291,7 @@ export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
                 <Input
                   value={manualName}
                   onChange={(e) => setManualName(e.target.value)}
-                  placeholder={
-                    selectedCategory === 'bodyweight'
-                      ? 'e.g. Pull-ups or Diamond Push-ups'
-                      : 'e.g. Incline Dumbbell Press'
-                  }
+                  placeholder="e.g. Pull-ups or Bench Press"
                   className="h-11 bg-background font-semibold rounded-xl"
                   autoFocus
                 />
