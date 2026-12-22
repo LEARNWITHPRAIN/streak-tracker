@@ -1,0 +1,21 @@
+{
+  "routes": [
+    {
+      "routePath": "/api/create-razorpay-subscription",
+      "mountPath": "/api",
+      "method": "OPTIONS",
+      "module": [
+        "api/create-razorpay-subscription.ts:onRequestOptions"
+      ]
+    },
+    {
+      "routePath": "/api/create-razorpay-subscription",
+      "mountPath": "/api",
+      "method": "POST",
+      "module": [
+        "api/create-razorpay-subscription.ts:onRequestPost"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}
