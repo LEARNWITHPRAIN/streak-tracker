@@ -238,12 +238,231 @@ export type Database = {
         }
         Relationships: []
       }
+      yodha_challenge_participants: {
+        Row: {
+          avatar_url: string | null
+          challenge_id: string
+          display_name: string | null
+          id: string
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          challenge_id: string
+          display_name?: string | null
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          challenge_id?: string
+          display_name?: string | null
+          id?: string
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      yodha_challenges: {
+        Row: {
+          allow_peer_progress: boolean
+          created_at: string
+          creator_id: string
+          description: string | null
+          end_date: string
+          id: string
+          invite_code: string
+          name: string
+          start_date: string
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          allow_peer_progress?: boolean
+          created_at?: string
+          creator_id: string
+          description?: string | null
+          end_date: string
+          id?: string
+          invite_code?: string
+          name: string
+          start_date: string
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          allow_peer_progress?: boolean
+          created_at?: string
+          creator_id?: string
+          description?: string | null
+          end_date?: string
+          id?: string
+          invite_code?: string
+          name?: string
+          start_date?: string
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      yodha_habit_entries: {
+        Row: {
+          boolean_value: boolean | null
+          challenge_id: string
+          created_at: string
+          entry_date: string
+          habit_id: string
+          id: string
+          note: string | null
+          numeric_value: number | null
+          points_earned: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          boolean_value?: boolean | null
+          challenge_id: string
+          created_at?: string
+          entry_date: string
+          habit_id: string
+          id?: string
+          note?: string | null
+          numeric_value?: number | null
+          points_earned?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          boolean_value?: boolean | null
+          challenge_id?: string
+          created_at?: string
+          entry_date?: string
+          habit_id?: string
+          id?: string
+          note?: string | null
+          numeric_value?: number | null
+          points_earned?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      yodha_habits: {
+        Row: {
+          allow_over_target: boolean
+          challenge_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          habit_type: string
+          id: string
+          name: string
+          points: number
+          points_mode: string
+          sort_order: number
+          target_value: number | null
+          unit: string | null
+          updated_at: string
+          winning_answer: boolean
+        }
+        Insert: {
+          allow_over_target?: boolean
+          challenge_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          habit_type: string
+          id?: string
+          name: string
+          points: number
+          points_mode?: string
+          sort_order?: number
+          target_value?: number | null
+          unit?: string | null
+          updated_at?: string
+          winning_answer?: boolean
+        }
+        Update: {
+          allow_over_target?: boolean
+          challenge_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          habit_type?: string
+          id?: string
+          name?: string
+          points?: number
+          points_mode?: string
+          sort_order?: number
+          target_value?: number | null
+          unit?: string | null
+          updated_at?: string
+          winning_answer?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_yodha_challenge: {
+        Args: {
+          _name: string
+          _description: string | null
+          _start_date: string
+          _end_date: string
+          _timezone?: string
+          _allow_peer_progress?: boolean
+        }
+        Returns: Database["public"]["Tables"]["yodha_challenges"]["Row"]
+      }
+      get_yodha_invite_preview: {
+        Args: { _invite_code: string }
+        Returns: {
+          challenge_id: string
+          name: string
+          description: string | null
+          start_date: string
+          end_date: string
+          timezone: string
+          creator_name: string
+          participant_count: number
+          habit_count: number
+          is_member: boolean
+        }[]
+      }
+      get_yodha_leaderboard: {
+        Args: {
+          _challenge_id: string
+          _start_date: string
+          _end_date: string
+        }
+        Returns: {
+          user_id: string
+          display_name: string
+          avatar_url: string | null
+          role: string
+          joined_at: string
+          total_points: number
+          entries_count: number
+          rank: number
+          gap_from_leader: number
+        }[]
+      }
+      join_yodha_challenge: {
+        Args: { _invite_code: string }
+        Returns: string
+      }
+      regenerate_yodha_invite_code: {
+        Args: { _challenge_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

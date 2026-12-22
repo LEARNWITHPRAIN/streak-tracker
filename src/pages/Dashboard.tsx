@@ -26,6 +26,7 @@ import DayDetailModal, { ExerciseLog } from '@/components/DayDetailModal';
 import { usePWA } from '@/hooks/usePWA';
 import { TrialPaywallModal } from '@/components/paywall/TrialPaywallModal';
 import { AnimatedYodhaLogo } from '@/components/AnimatedYodhaLogo';
+import { YodhaNavLink } from '@/components/yodha/YodhaNavLink';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
@@ -306,7 +307,7 @@ const Dashboard = () => {
       <header className="sticky top-0 z-50 glass border-b border-border/50 w-full max-w-full overflow-hidden">
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 sm:flex-initial">
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-primary/20 flex items-center justify-center shadow-lg shadow-primary/10 shrink-0">
                 <Dumbbell className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
               </div>
@@ -316,6 +317,11 @@ const Dashboard = () => {
                   {displayName ? `Welcome, ${displayName}` : 'Welcome Back Yodha'}
                 </p>
               </div>
+            </div>
+
+            {/* Center YODHA Social Habit Tracker Navigation */}
+            <div className="hidden md:flex items-center justify-center flex-1 px-2">
+              <YodhaNavLink />
             </div>
             
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -421,6 +427,11 @@ const Dashboard = () => {
                 <LogOut className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
               </button>
             </div>
+          </div>
+
+          {/* Mobile Center YODHA Navigation Row */}
+          <div className="flex md:hidden items-center justify-center pt-2">
+            <YodhaNavLink className="w-full max-w-[200px] justify-center" />
           </div>
         </div>
       </header>

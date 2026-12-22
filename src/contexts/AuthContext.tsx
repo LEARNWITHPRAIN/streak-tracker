@@ -7,7 +7,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string) => Promise<{ data?: any; error: Error | null }>;
+  signUp: (email: string, password: string, redirectPath?: string) => Promise<{ data?: any; error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
   sendMagicLink: (email: string) => Promise<{ error: Error | null }>;
@@ -63,9 +63,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (email: string, password: string, redirectPath: string = '/dashboard') => {
     try {
-      const redirectUrl = getAuthRedirectUrl('/dashboard');
+      const safePath = redirectPath.startsWith('/') && !redirectPath.startsWith('//') ? redirectPath : '/dashboard';
+      const redirectUrl = getAuthRedirectUrl(safePath);
       const { data, error } = await supabase.auth.signUp({
         email,
         password,

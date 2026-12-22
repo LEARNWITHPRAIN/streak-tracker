@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Mail, Lock, Loader2, Eye, EyeOff } from 'lucide-react';
 import yodhaLogo from '@/assets/yodha-logo.jpg';
 import { z } from 'zod';
+import { isValidRedirectPath } from '@/lib/yodhaScoring';
 
 const emailSchema = z.string().trim().email('Please enter a valid email address').max(255);
 const passwordSchema = z.string().min(6, 'Password must be at least 6 characters');
@@ -50,6 +51,9 @@ const Auth = () => {
   const { signIn, signUp, signInWithGoogle, resetPassword, updatePassword, user, loading } = useAuth();
   const { toast } = useToast();
 
+  const rawRedirect = searchParams.get('redirect');
+  const redirectTarget = isValidRedirectPath(rawRedirect) ? rawRedirect : '/dashboard';
+
   // Check URL for reset mode
   useEffect(() => {
     if (searchParams.get('mode') === 'reset') {
@@ -59,9 +63,9 @@ const Auth = () => {
 
   useEffect(() => {
     if (!loading && user && mode !== 'reset') {
-      navigate('/dashboard');
+      navigate(redirectTarget);
     }
-  }, [user, loading, navigate, mode]);
+  }, [user, loading, navigate, mode, redirectTarget]);
 
   const handleSignIn = async () => {
     const { error: signInError } = await signIn(email, password);
@@ -76,7 +80,7 @@ const Auth = () => {
         title: 'Welcome back!',
         description: 'You have been signed in successfully.',
       });
-      navigate('/dashboard');
+      navigate(redirectTarget);
     }
   };
 
@@ -86,7 +90,7 @@ const Auth = () => {
       return;
     }
 
-    const { data, error: signUpError } = await signUp(email, password);
+    const { data, error: signUpError } = await signUp(email, password, redirectTarget);
     if (signUpError) {
       if (signUpError.message.includes('already registered')) {
         setError('This email is already registered. Please sign in.');
@@ -99,7 +103,7 @@ const Auth = () => {
           title: 'Welcome!',
           description: 'Your account has been created successfully.',
         });
-        navigate('/dashboard');
+        navigate(redirectTarget);
       } else {
         toast({
           title: 'Verification email sent!',
